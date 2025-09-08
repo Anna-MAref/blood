@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>Blood Connect</title>
+  <style>
+    body {font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin:0; background:#fff5f5; color:#333;}
+    header {background:linear-gradient(90deg, #d32f2f, #b71c1c); color:white; text-align:center; padding:1.5rem; font-size:1.6rem; font-weight:bold; box-shadow:0 4px 6px rgba(0,0,0,0.1);}
+    .container {max-width:650px; margin:2rem auto; padding:1rem;}
+    .card {background:#fff; border-radius:16px; box-shadow:0 6px 20px rgba(0,0,0,0.12); padding:2rem; margin-bottom:2rem; transition:0.2s;}
+    .card:hover {transform:translateY(-3px); box-shadow:0 10px 25px rgba(0,0,0,0.15);}
+    h2 {margin-top:0; color:#b71c1c; border-bottom:2px solid #f06292; padding-bottom:0.3rem; margin-bottom:1.2rem;}
+    input, button, select {width:100%; padding:14px; margin:10px 0; border-radius:10px; border:1px solid #ddd; font-size:1rem; box-sizing:border-box; transition:all 0.3s;}
+    input:focus, select:focus {border-color:#d32f2f; box-shadow:0 0 8px rgba(211,47,47,0.3); outline:none;}
+    button {background:#d32f2f; color:white; border:none; font-weight:bold; cursor:pointer; transition:background 0.3s, transform 0.2s;}
+    button:hover {background:#b71c1c; transform:translateY(-2px);}
+    table {width:100%; border-collapse:collapse; margin-top:1rem; border-radius:12px; overflow:hidden;}
+    th, td {border:1px solid #eee; padding:12px; text-align:center;}
+    th {background:#f06292; color:white;}
+    tr:nth-child(even) {background:#ffe5ec;}
+    ul {padding-left:20px;}
+    .alert {background:#ffe5ec; border:1px solid #d32f2f; color:#b71c1c; padding:10px; border-radius:8px; margin-bottom:10px;}
+  </style>
+</head>
+<body>
+
+<header>🩸 Blood Connect</header>
+
+<div class="container">
+
+  <!-- Main Choice Page -->
+  <div class="card" id="choicePage">
+    <h2>مرحبا بك</h2>
+    <button onclick="showPage('hospitalLoginPage')">🔹 دخول كمستشفى</button>
+    <button onclick="showPage('volunteerLoginPage')">🔹 دخول كمتطوع</button>
+  </div>
+
+  <!-- Hospital Login -->
+  <div class="card" id="hospitalLoginPage" style="display:none;">
+    <h2>تسجيل دخول المستشفى</h2>
+    <input type="text" id="hospitalUser" placeholder="اسم المستخدم">
+    <input type="password" id="hospitalPass" placeholder="كلمة المرور">
+    <button onclick="hospitalLogin()">دخول</button>
+    <button onclick="showPage('choicePage')">عودة</button>
+  </div>
+
+  <!-- Hospital Dashboard -->
+  <div class="card" id="hospitalDashboardPage" style="display:none;">
+    <h2>لوحة التحكم للمستشفى</h2>
+
+    <h3>إضافة متطوع جديد</h3>
+    <input type="text" id="newId" placeholder="الهوية">
+    <input type="password" id="newPassword" placeholder="كلمة المرور">
+    <input type="text" id="newName" placeholder="الاسم">
+    <input type="date" id="newDob" placeholder="تاريخ الميلاد">
+    <select id="newBloodType">
+      <option value="">نوع الدم</option>
+      <option>O+</option><option>O-</option>
+      <option>A+</option><option>A-</option>
+      <option>B+</option><option>B-</option>
+      <option>AB+</option><option>AB-</option>
+    </select>
+    <button onclick="addVolunteer()">إضافة متطوع</button>
+
+    <h3>تسجيل تبرع لمتطوع موجود</h3>
+    <input type="text" id="donationId" placeholder="هوية المتطوع">
+    <button onclick="addDonationHospital()">تسجيل تبرع</button>
+
+    <h3>إرسال إشعار للمتطوعين</h3>
+    <select id="notifyType">
+      <option value="">اختر نوع الدم</option>
+      <option>O+</option><option>O-</option>
+      <option>A+</option><option>A-</option>
+      <option>B+</option><option>B-</option>
+      <option>AB+</option><option>AB-</option>
+    </select>
+    <input type="text" id="notifyMsg" placeholder="الرسالة">
+    <button onclick="sendNotification()">إرسال الرسالة</button>
+
+    <h3>قائمة المتطوعين</h3>
+    <table id="volunteerTable">
+      <tr><th>الهوية</th><th>الاسم</th><th>تاريخ الميلاد</th><th>نوع الدم</th><th>عدد التبرعات</th></tr>
+    </table>
+
+    <button onclick="showPage('choicePage')">تسجيل خروج</button>
+  </div>
+
+  <!-- Volunteer Login -->
+  <div class="card" id="volunteerLoginPage" style="display:none;">
+    <h2>تسجيل دخول المتطوع</h2>
+    <input type="text" id="volunteerId" placeholder="الهوية">
+    <input type="password" id="volunteerPass" placeholder="كلمة المرور">
+    <button onclick="volunteerLogin()">دخول</button>
+    <button onclick="showPage('choicePage')">عودة</button>
+  </div>
+
+  <!-- Volunteer Dashboard -->
+  <div class="card" id="volunteerDashboardPage" style="display:none;">
+    <h2>بياناتك</h2>
+    <p>الاسم: <span id="vName"></span></p>
+    <p>تاريخ الميلاد: <span id="vDob"></span></p>
+    <p>نوع الدم: <span id="vBlood"></span></p>
+
+    <div id="vAlerts"></div>
+
+    <h3>تاريخ التبرعات</h3>
+    <ul id="vHistory"></ul>
+    <p>عدد مرات التبرع: <span id="vCount"></span></p>
+    <button onclick="showPage('choicePage')">تسجيل خروج</button>
+  </div>
+
+</div>
+
+<script>
+let currentVolunteer = null;
+
+// Show page
+function showPage(id){
+  document.querySelectorAll('.card').forEach(c=>c.style.display='none');
+  document.getElementById(id).style.display='block';
+}
+
+// Hospital login
+function hospitalLogin(){
+  const user = document.getElementById('hospitalUser').value;
+  const pass = document.getElementById('hospitalPass').value;
+  if(user==='admin' && pass==='1234'){
+    loadVolunteers();
+    showPage('hospitalDashboardPage');
+  } else alert('بيانات دخول غير صحيحة');
+}
+
+// Add volunteer
+function addVolunteer(){
+  const id = document.getElementById('newId').value.trim();
+  const password = document.getElementById('newPassword').value;
+  const name = document.getElementById('newName').value.trim();
+  const dob = document.getElementById('newDob').value;
+  const bloodType = document.getElementById('newBloodType').value;
+  if(!id || !password || !name || !dob || !bloodType) return alert('يرجى ملء جميع الحقول');
+  if(localStorage.getItem('volunteer_' + id)) return alert('المتطوع موجود مسبقاً');
+  let v = {id,password,name,dob,bloodType,history:[]};
+  localStorage.setItem('volunteer_' + id, JSON.stringify(v));
+  alert('تمت إضافة المتطوع بنجاح');
+  loadVolunteers();
+}
+
+// Load volunteers
+function loadVolunteers(){
+  let table = document.getElementById('volunteerTable');
+  table.innerHTML = "<tr><th>الهوية</th><th>الاسم</th><th>تاريخ الميلاد</th><th>نوع الدم</th><th>عدد التبرعات</th></tr>";
+  for(let key in localStorage){
+    if(key.startsWith('volunteer_')){
+      let v = JSON.parse(localStorage.getItem(key));
+      table.innerHTML += `<tr>
+        <td>${v.id}</td><td>${v.name}</td><td>${v.dob}</td><td>${v.bloodType}</td><td>${v.history.length}</td>
+      </tr>`;
+    }
+  }
+}
+
+// Add donation from hospital
+function addDonationHospital(){
+  const id = document.getElementById('donationId').value.trim();
+  let v = JSON.parse(localStorage.getItem('volunteer_' + id));
+  if(!v) return alert('المتطوع غير موجود');
+  v.history.push(new Date().toLocaleDateString());
+  localStorage.setItem('volunteer_' + id, JSON.stringify(v));
+  alert('تم تسجيل التبرع');
+  loadVolunteers();
+}
+
+// Send notification
+function sendNotification(){
+  const type = document.getElementById('notifyType').value;
+  const msg = document.getElementById('notifyMsg').value.trim();
+  if(!type || !msg) return alert('اختر نوع الدم واكتب الرسالة');
+  for(let key in localStorage){
+    if(key.startsWith('volunteer_')){
+      let v = JSON.parse(localStorage.getItem(key));
+      if(v.bloodType===type){
+        let alerts = JSON.parse(localStorage.getItem('alerts_'+v.id)||'[]');
+        alerts.push(msg);
+        localStorage.setItem('alerts_'+v.id, JSON.stringify(alerts));
+      }
+    }
+  }
+  alert('تم إرسال الرسالة للمتطوعين المناسبين');
+}
+
+// Volunteer login
+function volunteerLogin(){
+  const id = document.getElementById('volunteerId').value.trim();
+  const pass = document.getElementById('volunteerPass').value;
+  let v = JSON.parse(localStorage.getItem('volunteer_' + id));
+  if(v && v.password===pass){
+    currentVolunteer=v;
+    document.getElementById('vName').textContent=v.name;
+    document.getElementById('vDob').textContent=v.dob;
+    document.getElementById('vBlood').textContent=v.bloodType;
+
+    // Alerts
+    let vAlertsDiv=document.getElementById('vAlerts');
+    vAlertsDiv.innerHTML='';
+    let alerts=JSON.parse(localStorage.getItem('alerts_'+v.id)||'[]');
+    alerts.forEach(msg=>{
+      let div=document.createElement('div');
+      div.className='alert';
+      div.textContent='تنبيه: '+msg;
+      vAlertsDiv.appendChild(div);
+    });
+
+    // Reminder after 4 months
+    if(v.history.length>0){
+      let lastDate=new Date(v.history[v.history.length-1]);
+      let diffDays=Math.floor((new Date()-lastDate)/(1000*60*60*24));
+      if(diffDays>=120){
+        let div=document.createElement('div');
+        div.className='alert';
+        div.textContent='تذكير: مر أكثر من 4 أشهر منذ آخر تبرع، يمكنك التبرع مرة أخرى.';
+        vAlertsDiv.appendChild(div);
+      }
+    }
+
+    // Donation history
+    let ul=document.getElementById('vHistory'); ul.innerHTML='';
+    v.history.forEach(date=>{ let li=document.createElement('li'); li.textContent=date; ul.appendChild(li); });
+    document.getElementById('vCount').textContent=v.history.length;
+    showPage('volunteerDashboardPage');
+  } else alert('بيانات دخول غير صحيحة');
+}
+</script>
+
+</body>
+</html>
